@@ -35,6 +35,13 @@ pub fn describe_to_page<R: Runtime, M: Manager<R>>(
 }
 
 fn draws_in_software() -> bool {
+    let t = std::time::Instant::now();
+    let r = draws_in_software_real();
+    println!("CHECK software={r} waited={}ms thread={:?}", t.elapsed().as_millis(), std::thread::current().name());
+    r && std::env::var("KC_OFF").is_err()
+}
+
+fn draws_in_software_real() -> bool {
     *DRAWS_IN_SOFTWARE.get_or_init(|| match renderer_name() {
         Some(name) => {
             let software = is_software_renderer(&name);
