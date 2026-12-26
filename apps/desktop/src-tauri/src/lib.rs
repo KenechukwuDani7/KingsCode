@@ -1894,6 +1894,7 @@ pub fn run() {
             let window_builder = window_builder.additional_browser_args(WINDOWS_WEBVIEW_ARGS);
 
             let window_builder = graphics::describe_to_page(window_builder);
+            let window_builder = window_builder.on_page_load(|_, p| println!("TIMING page {:?} {}", p.event(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0)));
 
             let window = match window_builder.build() {
                 Ok(window) => window,
