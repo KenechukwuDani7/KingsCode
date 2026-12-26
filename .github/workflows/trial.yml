@@ -1,0 +1,14 @@
+name: Trial
+on: { push: { branches: ["trial/**"] } }
+jobs:
+  probe:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-22.04, ubuntu-24.04] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update >/dev/null; sudo apt-get install -y xvfb dbus-x11 python3-gi gir1.2-webkit2-4.1 mesa-utils >/dev/null
+          ls /dev/dri 2>&1 | sed 's/^/DRI /' || true
+          xvfb-run -a glxinfo -B | grep -i 'renderer string' || true
+          for e in A=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 GALLIUM_DRIVER=softpipe; do echo "ENV $e"; env $e WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 xvfb-run -a dbus-run-session -- /usr/bin/python3 probe.py 2>/dev/null || true; done
